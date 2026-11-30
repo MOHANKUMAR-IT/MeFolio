@@ -1,0 +1,15 @@
+---
+// Section label with the piece strip: `filled` of five cells are on.
+interface Props {
+  filled: number;
+}
+
+const { filled } = Astro.props;
+---
+
+<p class="eyebrow">
+  <span class="pieces" aria-hidden="true">
+    {[0, 1, 2, 3, 4].map(i => <i class={i < filled ? 'on' : undefined} />)}
+  </span>
+  <slot />
+</p>

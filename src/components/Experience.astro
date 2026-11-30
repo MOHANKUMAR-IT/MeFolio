@@ -1,0 +1,89 @@
+---
+import Eyebrow from './Eyebrow.astro';
+
+const jobs = [
+  {
+    role: 'Member of Technical Staff',
+    company: 'Zoho Corporation, Chennai',
+    dates: 'Jun 2023 – Present',
+    groups: [
+      {
+        title: 'Peer-to-peer distribution (PieceWave)',
+        bullets: [
+          'Designed and built a peer-to-peer engine in Go that lets endpoints share patch and software files with each other, cutting bandwidth costs by 89%.',
+          'Built peer discovery on libp2p with a Kademlia DHT, a distributed lock so each piece is fetched from the server by one peer, and mutual TLS between peers.',
+          'Made downloads restart-safe and shipped the engine as a native service with a client library for other product components.',
+        ],
+      },
+      {
+        title: 'Telemetry (NeuroGrid)',
+        bullets: [
+          'Designed a self-organizing overlay where endpoints relay metrics up a tree and a few root nodes batch them to the server, instead of every machine posting on its own.',
+        ],
+      },
+      {
+        title: 'AI automation (Dobby)',
+        bullets: [
+          'Built an AI agent that turns a build link into a running test lab in about 30 minutes, and automates test runs and routine engineering requests.',
+        ],
+      },
+      {
+        title: 'Security research',
+        bullets: [
+          'Researched external attack surface management and built a proof of concept for Active Directory attack-path analysis.',
+        ],
+      },
+    ],
+  },
+  {
+    role: 'Internship Trainee',
+    company: 'Zoho Corporation, Chennai',
+    dates: 'Jan 2023 – Jun 2023',
+    groups: [
+      {
+        title: '',
+        bullets: [
+          'Implemented system-level features in C++ using the Win32 API.',
+          'Worked with Citrix and VMware vSphere to manage the lifecycle of virtual machines.',
+        ],
+      },
+    ],
+  },
+];
+---
+
+<section id="experience" class="section">
+  <div class="wrap section__grid">
+    <div class="rail">
+      <Eyebrow filled={2}>Where I've Worked</Eyebrow>
+    </div>
+
+    <div class="body">
+      <h2 class="h2">Work Experience</h2>
+
+      <ol class="jobs">
+        {jobs.map((job, index) => (
+          <li class:list={['job', { 'job--current': index === 0 }]}>
+            <p class="job__dates mono">{job.dates}</p>
+
+            <div class="job__body">
+              <h3 class="h3">{job.role}</h3>
+              <p class="job__company">{job.company}</p>
+
+              <div class="job__groups">
+                {job.groups.map(group => (
+                  <div class="job__group">
+                    {group.title && <h4>{group.title}</h4>}
+                    <ul class="bullets">
+                      {group.bullets.map(bullet => <li>{bullet}</li>)}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </div>
+</section>
