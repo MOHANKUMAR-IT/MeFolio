@@ -1,5 +1,6 @@
 ---
 import Eyebrow from './Eyebrow.astro';
+import ProjectCover from './ProjectCover.astro';
 
 const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : import.meta.env.BASE_URL + '/';
 
@@ -8,7 +9,12 @@ const projects = [
     title: 'PieceWave: Peer-to-Peer File Distribution',
     description: 'A peer-to-peer engine in Go for patch and software delivery to Windows, Linux and macOS endpoints. Peers swap SHA-256-verified file pieces instead of each downloading from the server, cutting bandwidth costs by 90%. Discovery runs on libp2p with a Kademlia DHT, and a distributed lock makes sure one peer fetches each piece from the server.',
     tags: ['Go', 'libp2p', 'Kademlia DHT', 'gRPC', 'Rust', 'C++'],
-    image: `${base}projects/piecewave.png`,
+    cover: 'piecewave',
+    facts: [
+      { value: '90%', label: 'bandwidth cost cut' },
+      { value: '28.34 TB', label: 'saved across 1,200 endpoints' },
+      { value: '3', label: 'platforms (Windows, Linux, macOS)' },
+    ],
     link: `${base}assets/decks/piecewave-deck.pdf`,
     linkLabel: 'View the deck',
     featured: true,
@@ -17,7 +23,12 @@ const projects = [
     title: 'NeuroGrid: Self-Organizing Telemetry Overlay',
     description: 'A telemetry overlay built in Go on libp2p. Endpoints relay health and transfer metrics up a tree to a few root nodes, which batch them to the server. The tree forms without an election: each node picks a parent among peers that outrank it by hashed peer ID, routes around failed parents and falls back to posting directly.',
     tags: ['Go', 'libp2p', 'gRPC', 'Distributed Systems'],
-    image: `${base}projects/neurogrid.png`,
+    cover: 'neurogrid',
+    facts: [
+      { value: '129x', label: 'faster processing for 50K agents (4.3 h to 2 min, rolling out)' },
+      { value: '0', label: 'elections (parents chosen by rank)' },
+      { value: '10 MB', label: 'batched per post' },
+    ],
     link: `${base}assets/decks/neurogrid-deck.pdf`,
     linkLabel: 'View the deck',
     featured: true,
@@ -26,7 +37,12 @@ const projects = [
     title: 'Dobby: AI Engineering Assistant',
     description: 'An AI agent that turns a build link into a running test lab in about 30 minutes: it picks free machines, hosts the server, installs endpoint agents and runs test suites. Built as 26 tested skills where the AI only triggers and scripts decide, running in Claude Code and GitHub Copilot CLI.',
     tags: ['Claude Code', 'Agent Skills', 'MCP', 'Python', 'PowerShell'],
-    image: `${base}projects/dobby.png`,
+    cover: 'dobby',
+    facts: [
+      { value: '30 min', label: 'build link to test lab' },
+      { value: '26', label: 'tested skills' },
+      { value: '2', label: 'hosts (Claude Code, GitHub Copilot CLI)' },
+    ],
     link: `${base}assets/decks/dobby-deck.pdf`,
     linkLabel: 'View the deck',
     featured: true,
@@ -85,20 +101,22 @@ const iconFor = (url: string) => (isPdf(url) ? docIcon : externalIcon);
       {projects.filter(p => p.featured).map(project => (
         <article class="project">
           <div class="project__media">
-            <img
-              src={project.image}
-              alt={`${project.title} diagram`}
-              width="1600"
-              height="900"
-              loading="lazy"
-              decoding="async"
-            />
+            <ProjectCover kind={project.cover} label={`${project.title} diagram`} />
           </div>
 
           <div class="project__info">
             <h3 class="h3">
               <a href={project.link} target="_blank" rel="noopener noreferrer">{project.title}</a>
             </h3>
+
+            <dl class="facts">
+              {project.facts.map(fact => (
+                <div>
+                  <dt>{fact.value}</dt>
+                  <dd>{fact.label}</dd>
+                </div>
+              ))}
+            </dl>
 
             <p>{project.description}</p>
 

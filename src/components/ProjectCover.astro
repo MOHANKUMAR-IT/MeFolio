@@ -1,0 +1,144 @@
+---
+// Theme-aware project covers, drawn in code. One concept per project.
+// Colours come from the site tokens (global.css, ".cover"); label size steps
+// with the frame width so it never renders under 12px.
+interface Props {
+  kind: 'piecewave' | 'neurogrid' | 'dobby';
+  label: string;
+}
+
+const { kind, label } = Astro.props;
+
+// PieceWave: the same five endpoints wired two ways.
+const CELL = 10;
+const CELL_GAP = 3;
+const STRIP = 5 * CELL + 4 * CELL_GAP;
+const ring = (cx: number) => [
+  { x: cx, y: 128, have: [1, 1, 1, 1, 1] },
+  { x: cx + 95, y: 197, have: [1, 1, 0, 1, 0] },
+  { x: cx + 59, y: 309, have: [0, 1, 1, 0, 1] },
+  { x: cx - 59, y: 309, have: [1, 0, 1, 1, 0] },
+  { x: cx - 95, y: 197, have: [1, 1, 0, 0, 1] },
+];
+const panels = [
+  { cx: 150, title: '5 server downloads', shared: false },
+  { cx: 450, title: '1 server download', shared: true },
+];
+const HUB_Y = 228;
+
+// NeuroGrid: server, two roots, children, grandchildren.
+const tree = {
+  server: { x: 380, y: 60 },
+  roots: [
+    { x: 290, y: 150, kids: [{ x: 220, y: 250, kids: [195, 245] }, { x: 290, y: 250, kids: [] }, { x: 360, y: 250, kids: [360] }] },
+    { x: 470, y: 150, kids: [{ x: 430, y: 250, kids: [405, 455] }, { x: 510, y: 250, kids: [535] }] },
+  ],
+  leafY: 340,
+};
+
+// Dobby: five stages down a spine; the install stage fans out to three machines.
+const stages = ['Resolve build', 'Pick machines', 'Host server', 'Install agents', 'Verify'];
+const stageY = (i: number) => 56 + i * 72;
+const SPINE = 280;
+const INSTALL = 3;
+const machines = [
+  { y: stageY(INSTALL) - 60, done: 3 },
+  { y: stageY(INSTALL), done: 2 },
+  { y: stageY(INSTALL) + 60, done: 1 },
+];
+---
+
+<svg class="cover" viewBox="0 0 600 400" fill="none" role="img" aria-label={label}>
+  {kind === 'piecewave' && (
+    <>
+      <line class="cover__rule" x1="300" y1="24" x2="300" y2="376" />
+      {panels.map(panel => {
+        const nodes = ring(panel.cx);
+        return (
+          <g>
+            <text x={panel.cx} y="48" text-anchor="middle" dominant-baseline="central">{panel.title}</text>
+
+            {panel.shared
+              ? nodes.map((node, i) => {
+                  const next = nodes[(i + 1) % nodes.length];
+                  return <line class="cover__edge" x1={node.x} y1={node.y} x2={next.x} y2={next.y} />;
+                })
+              : nodes.map(node => <line class="cover__load" x1={panel.cx} y1={HUB_Y} x2={node.x} y2={node.y} />)}
+            {panel.shared && <line class="cover__accent" x1={panel.cx} y1={HUB_Y} x2={nodes[0].x} y2={nodes[0].y} />}
+
+            <rect class="cover__ink" x={panel.cx - 40} y={HUB_Y - 19} width="80" height="38" rx="9" />
+            {[0, 1, 2, 3, 4].map(i => (
+              <rect class="cover__piece" x={panel.cx - STRIP / 2 + i * (CELL + CELL_GAP)} y={HUB_Y - CELL / 2} width={CELL} height={CELL} rx="2.5" />
+            ))}
+
+            {nodes.map(node => (
+              <>
+                <rect class="cover__node" x={node.x - 36} y={node.y - 17} width="72" height="34" rx="8" />
+                {node.have.map((on, i) => (
+                  <rect class={on ? 'cover__piece' : 'cover__cell'} x={node.x - STRIP / 2 + i * (CELL + CELL_GAP)} y={node.y - CELL / 2} width={CELL} height={CELL} rx="2.5" />
+                ))}
+              </>
+            ))}
+          </g>
+        );
+      })}
+    </>
+  )}
+
+  {kind === 'neurogrid' && (
+    <>
+      <text x="28" y={tree.server.y} dominant-baseline="central">Server</text>
+      <text x="28" y={tree.roots[0].y} dominant-baseline="central">Roots</text>
+      <text x="28" y="295" dominant-baseline="central">Endpoints</text>
+
+      {tree.roots.map(root => (
+        <>
+          {root.kids.map(kid => (
+            <>
+              <line class="cover__edge" x1={root.x} y1={root.y} x2={kid.x} y2={kid.y} />
+              {kid.kids.map(x => <line class="cover__edge" x1={kid.x} y1={kid.y} x2={x} y2={tree.leafY} />)}
+            </>
+          ))}
+          <line class="cover__accent" x1={tree.server.x} y1={tree.server.y} x2={root.x} y2={root.y} />
+        </>
+      ))}
+
+      <rect class="cover__ink" x={tree.server.x - 60} y={tree.server.y - 20} width="120" height="40" rx="8" />
+
+      {tree.roots.map(root => (
+        <>
+          <circle class="cover__root" cx={root.x} cy={root.y} r="18" />
+          {root.kids.map(kid => (
+            <>
+              <circle class="cover__node" cx={kid.x} cy={kid.y} r="12" />
+              {kid.kids.map(x => <circle class="cover__node" cx={x} cy={tree.leafY} r="10" />)}
+            </>
+          ))}
+        </>
+      ))}
+    </>
+  )}
+
+  {kind === 'dobby' && (
+    <g class="cover__pipeline">
+      <line class="cover__edge" x1={SPINE} y1={stageY(0)} x2={SPINE} y2={stageY(stages.length - 1)} />
+      <path class="cover__accent" d={`M${SPINE} ${stageY(INSTALL)}H452M400 ${machines[0].y}H452M400 ${machines[2].y}H452M400 ${machines[0].y}V${machines[2].y}`} />
+
+      {stages.map((stage, i) => (
+        <>
+          <text x={SPINE - 28} y={stageY(i)} text-anchor="end" dominant-baseline="central">{stage}</text>
+          <rect class={i <= INSTALL ? 'cover__step' : 'cover__node'} x={SPINE - 10} y={stageY(i) - 10} width="20" height="20" rx="5" />
+        </>
+      ))}
+
+      {machines.map(machine => (
+        <>
+          <rect class="cover__node" x="452" y={machine.y - 18} width="110" height="36" rx="8" />
+          {[0, 1, 2].map(i => (
+            <rect class={i < machine.done ? 'cover__piece' : 'cover__cell'} x={488 + i * 14} y={machine.y - 5} width="10" height="10" rx="2.5" />
+          ))}
+        </>
+      ))}
+    </g>
+  )}
+</svg>

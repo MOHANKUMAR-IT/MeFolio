@@ -31,7 +31,6 @@
   --on-accent: #04201c;
   --piece: #35c7b4;
   --cell-empty: rgb(238 240 245 / 0.16);
-  --media-bg: #f4f7fa;
 
   --nav: 64px;
   --gut: clamp(20px, 5.5vw, 80px);
@@ -644,18 +643,45 @@ p { text-wrap: pretty; }
 
 .project__media {
   grid-column: 1 / span 8;
-  aspect-ratio: 16 / 9;
+  aspect-ratio: 3 / 2;
   border: 1px solid var(--line);
   border-radius: 12px;
   overflow: hidden;
-  background: var(--media-bg);
+  background: var(--surface);
+  container-type: inline-size;
 }
 
-.project__media img {
+/* Covers: drawn in code from the same tokens as the hero diagram */
+.cover {
+  display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
 }
+
+.cover text {
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: 13px;
+  fill: var(--text-2);
+}
+
+.cover__rule { stroke: var(--line); stroke-width: 1; }
+.cover__edge { stroke: var(--text-3); stroke-width: 1.25; }
+.cover__load { stroke: var(--text-2); stroke-width: 1.75; }
+.cover__accent { stroke: var(--piece); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.cover__ink { fill: var(--text); }
+.cover__node { fill: var(--surface); stroke: var(--text-3); stroke-width: 1.25; }
+.cover__root { fill: var(--piece); }
+.cover__step { fill: var(--piece); }
+.cover__cell { fill: var(--cell-empty); }
+.cover__piece { fill: var(--piece); }
+
+/* Label size is in drawing units; step it so it stays at 12px or more on screen */
+/* With small labels the pipeline sits right of centre; pull it back */
+@container (min-width: 641px) { .cover__pipeline { transform: translateX(-56px); } }
+@container (max-width: 640px) { .cover text { font-size: 16px; } }
+@container (max-width: 480px) { .cover text { font-size: 22px; } }
+@container (max-width: 330px) { .cover text { font-size: 26px; } }
 
 .project__info {
   grid-column: 9 / -1;
@@ -667,7 +693,38 @@ p { text-wrap: pretty; }
 .project__info h3 a:hover { color: var(--accent); }
 
 .project__info > p {
-  margin-top: 16px;
+  margin-top: 20px;
+  color: var(--text-2);
+}
+
+/* Facts: the result at a glance, in the same rows as the skills sheet */
+.facts {
+  margin-top: 20px;
+  border-top: 1px solid var(--line-strong);
+}
+
+.facts > div {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  column-gap: 16px;
+  align-items: baseline;
+  padding-block: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.facts dt {
+  font-family: var(--font-mono);
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.facts dd {
+  font-size: 14px;
+  line-height: 20px;
   color: var(--text-2);
 }
 
@@ -782,7 +839,7 @@ p { text-wrap: pretty; }
   .hero__grid { display: block; }
   .hero h1 { font-size: clamp(40px, 11vw, 72px); }
   .hero__visual {
-    margin-top: 48px;
+    margin-top: 40px;
     max-width: 440px;
   }
 
@@ -805,6 +862,8 @@ p { text-wrap: pretty; }
   .job__body { padding-bottom: 48px; }
   .job__body::before { top: 10px; }
   .hero__stack { font-size: 18px; }
+  .hero { padding-block: calc(var(--nav) + 48px) 40px; }
+  .hero__visual { margin-top: 32px; }
 }
 
 @media (max-width: 560px) {
