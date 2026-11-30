@@ -6,7 +6,7 @@ const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL :
 const projects = [
   {
     title: 'PieceWave: Peer-to-Peer File Distribution',
-    description: 'A peer-to-peer engine in Go for patch and software delivery to Windows, Linux and macOS endpoints. Peers swap SHA-256-verified file pieces instead of each downloading from the server, cutting bandwidth costs by 89%. Discovery runs on libp2p with a Kademlia DHT, and a distributed lock makes sure one peer fetches each piece from the server.',
+    description: 'A peer-to-peer engine in Go for patch and software delivery to Windows, Linux and macOS endpoints. Peers swap SHA-256-verified file pieces instead of each downloading from the server, cutting bandwidth costs by 90%. Discovery runs on libp2p with a Kademlia DHT, and a distributed lock makes sure one peer fetches each piece from the server.',
     tags: ['Go', 'libp2p', 'Kademlia DHT', 'gRPC', 'Rust', 'C++'],
     image: `${base}projects/piecewave.png`,
     link: `${base}assets/decks/piecewave-deck.pdf`,
