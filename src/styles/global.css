@@ -159,7 +159,15 @@ p { text-wrap: pretty; }
   background: var(--cell-empty);
 }
 
-.pieces i.on { background: var(--piece); }
+.pieces i { position: relative; }
+
+.pieces i.on::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--piece);
+}
 
 /* Links and buttons: one pair, one link look */
 .link {
@@ -678,6 +686,10 @@ p { text-wrap: pretty; }
 
 /* Label size is in drawing units; step it so it stays at 12px or more on screen */
 /* With small labels the pipeline sits right of centre; pull it back */
+/* Marks that only exist while the loop runs */
+.cover__dot,
+.cover__late { opacity: 0; }
+
 @container (min-width: 641px) { .cover__pipeline { transform: translateX(-56px); } }
 @container (max-width: 640px) { .cover text { font-size: 16px; } }
 @container (max-width: 480px) { .cover text { font-size: 22px; } }
@@ -890,6 +902,65 @@ p { text-wrap: pretty; }
   .contact .btn-row .btn { flex: 1 1 auto; }
   .footer > .wrap { flex-direction: column; align-items: flex-start; }
 }
+
+/*
+  Motion that explains. Only where motion is welcome; with it off, the strips
+  are filled and the covers are the plain drawings.
+
+  Cover motion: one 8s loop on a five-beat grid. A dot leaves on its beat
+  (0.32s + 1.04s per beat), takes 0.88s, and the mark it feeds appears as it
+  lands (15, 28, 41, 54, 67% of the loop). Everything holds until 92%, then
+  clears. The loop is defined once a cover has been seen (.is-armed) and is
+  paused whenever it is off screen or the tab is hidden (no .is-live).
+*/
+@media (prefers-reduced-motion: no-preference) {
+  /* Section strips fill once, when first seen */
+  .js .eyebrow:not(.is-seen) .pieces i.on::before { opacity: 0; }
+
+  .eyebrow.is-seen .pieces i.on::before {
+    animation: cell-in 360ms var(--ease) backwards;
+    animation-delay: calc(120ms + var(--i, 0) * 90ms);
+  }
+
+  .cover.is-armed .cover__dot {
+    animation: cover-go 8s var(--ease) var(--at, 0s) infinite backwards;
+  }
+
+  .at-1 { --at: 0.32s; }
+  .at-2 { --at: 1.36s; }
+  .at-3 { --at: 2.4s; }
+  .at-4 { --at: 3.44s; }
+  .at-5 { --at: 4.48s; }
+
+  .cover.is-armed .g1 { animation: cover-gain-1 8s var(--ease) infinite; }
+  .cover.is-armed .g2 { animation: cover-gain-2 8s var(--ease) infinite; }
+  .cover.is-armed .g3 { animation: cover-gain-3 8s var(--ease) infinite; }
+  .cover.is-armed .g4 { animation: cover-gain-4 8s var(--ease) infinite; }
+  .cover.is-armed .g4b { animation: cover-gain-4b 8s var(--ease) infinite; }
+  .cover.is-armed .g4c { animation: cover-gain-4c 8s var(--ease) infinite; }
+  .cover.is-armed .g5 { animation: cover-gain-5 8s var(--ease) infinite; }
+
+  .cover.is-armed:not(.is-live) * { animation-play-state: paused; }
+}
+
+@keyframes cell-in {
+  from { opacity: 0; transform: scale(0.4); }
+}
+
+@keyframes cover-go {
+  0% { opacity: 0; transform: translate(0, 0); }
+  1% { opacity: 1; transform: translate(0, 0); }
+  11% { opacity: 1; transform: translate(var(--dx), var(--dy)); }
+  12%, 100% { opacity: 0; transform: translate(var(--dx), var(--dy)); }
+}
+
+@keyframes cover-gain-1 { 0%, 14% { opacity: 0; } 15%, 92% { opacity: 1; } 96%, 100% { opacity: 0; } }
+@keyframes cover-gain-2 { 0%, 27% { opacity: 0; } 28%, 92% { opacity: 1; } 96%, 100% { opacity: 0; } }
+@keyframes cover-gain-3 { 0%, 40% { opacity: 0; } 41%, 92% { opacity: 1; } 96%, 100% { opacity: 0; } }
+@keyframes cover-gain-4 { 0%, 53% { opacity: 0; } 54%, 92% { opacity: 1; } 96%, 100% { opacity: 0; } }
+@keyframes cover-gain-4b { 0%, 57% { opacity: 0; } 58%, 92% { opacity: 1; } 96%, 100% { opacity: 0; } }
+@keyframes cover-gain-4c { 0%, 61% { opacity: 0; } 62%, 92% { opacity: 1; } 96%, 100% { opacity: 0; } }
+@keyframes cover-gain-5 { 0%, 66% { opacity: 0; } 67%, 92% { opacity: 1; } 96%, 100% { opacity: 0; } }
 
 /* Reduced motion: everything rests, nothing stays hidden */
 @media (prefers-reduced-motion: reduce) {

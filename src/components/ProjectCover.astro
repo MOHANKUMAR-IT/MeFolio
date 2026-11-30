@@ -2,6 +2,11 @@
 // Theme-aware project covers, drawn in code. One concept per project.
 // Colours come from the site tokens (global.css, ".cover"); label size steps
 // with the frame width so it never renders under 12px.
+//
+// Motion (global.css, "Cover motion"): one 8s loop on a five-beat grid.
+// "at-N" starts a travelling dot on beat N; "gN" hides a mark until beat N
+// lands. "cover__late" marks exist only while the loop runs. With motion off
+// every cover is the plain drawing below.
 interface Props {
   kind: 'piecewave' | 'neurogrid' | 'dobby';
   label: string;
@@ -25,6 +30,13 @@ const panels = [
   { cx: 450, title: '1 server download', shared: true },
 ];
 const HUB_Y = 228;
+const cellX = (cx: number, i: number) => cx - STRIP / 2 + i * (CELL + CELL_GAP);
+// The cell each endpoint is waiting for, and the beat it arrives on.
+const want = [4, 3, 4, 3, 4];
+const beatAlone = [1, 2, 3, 4, 5]; // five server downloads, one after another
+const beatShared = [1, 2, 3, 3, 2]; // one download, then hops both ways round the ring
+const hopFrom = [-1, 0, 1, 4, 0]; // who each endpoint gets its piece from (-1: the server)
+const px = (n: number) => `${Math.round(n * 10) / 10}px`;
 
 // NeuroGrid: server, two roots, children, grandchildren.
 const tree = {
@@ -71,14 +83,38 @@ const machines = [
               <rect class="cover__piece" x={panel.cx - STRIP / 2 + i * (CELL + CELL_GAP)} y={HUB_Y - CELL / 2} width={CELL} height={CELL} rx="2.5" />
             ))}
 
-            {nodes.map(node => (
-              <>
-                <rect class="cover__node" x={node.x - 36} y={node.y - 17} width="72" height="34" rx="8" />
-                {node.have.map((on, i) => (
-                  <rect class={on ? 'cover__piece' : 'cover__cell'} x={node.x - STRIP / 2 + i * (CELL + CELL_GAP)} y={node.y - CELL / 2} width={CELL} height={CELL} rx="2.5" />
-                ))}
-              </>
-            ))}
+            {nodes.map((node, n) => {
+              const beat = panel.shared ? beatShared[n] : beatAlone[n];
+              return (
+                <>
+                  <rect class="cover__node" x={node.x - 36} y={node.y - 17} width="72" height="34" rx="8" />
+                  {node.have.map((on, i) => (
+                    <>
+                      <rect class="cover__cell" x={cellX(node.x, i)} y={node.y - CELL / 2} width={CELL} height={CELL} rx="2.5" />
+                      {on === 1 && (
+                        <rect class:list={['cover__piece', i === want[n] && `g${beat}`]} x={cellX(node.x, i)} y={node.y - CELL / 2} width={CELL} height={CELL} rx="2.5" />
+                      )}
+                    </>
+                  ))}
+                </>
+              );
+            })}
+
+            {nodes.map((node, n) => {
+              const from = panel.shared ? hopFrom[n] : -1;
+              const beat = panel.shared ? beatShared[n] : beatAlone[n];
+              const start = from < 0
+                ? { x: cellX(panel.cx, 2), y: HUB_Y - CELL / 2 }
+                : { x: cellX(nodes[from].x, want[from]), y: nodes[from].y - CELL / 2 };
+              const end = { x: cellX(node.x, want[n]), y: node.y - CELL / 2 };
+              return (
+                <rect
+                  class={`cover__dot cover__piece at-${beat}`}
+                  style={`--dx:${px(end.x - start.x)};--dy:${px(end.y - start.y)}`}
+                  x={start.x} y={start.y} width={CELL} height={CELL} rx="2.5"
+                />
+              );
+            })}
           </g>
         );
       })}
@@ -116,6 +152,20 @@ const machines = [
           ))}
         </>
       ))}
+
+      {tree.roots.map(root => (
+        <>
+          {root.kids.map(kid => (
+            <>
+              {kid.kids.map(x => (
+                <circle class="cover__dot cover__piece at-1" style={`--dx:${px(kid.x - x)};--dy:${px(kid.y - tree.leafY)}`} cx={x} cy={tree.leafY} r="4.5" />
+              ))}
+              <circle class="cover__dot cover__piece at-3" style={`--dx:${px(root.x - kid.x)};--dy:${px(root.y - kid.y)}`} cx={kid.x} cy={kid.y} r="4.5" />
+            </>
+          ))}
+          <circle class="cover__dot cover__piece at-5" style={`--dx:${px((tree.server.x - root.x) * 0.72)};--dy:${px((tree.server.y - root.y) * 0.72)}`} cx={root.x} cy={root.y} r="8" />
+        </>
+      ))}
     </>
   )}
 
@@ -127,15 +177,23 @@ const machines = [
       {stages.map((stage, i) => (
         <>
           <text x={SPINE - 28} y={stageY(i)} text-anchor="end" dominant-baseline="central">{stage}</text>
-          <rect class={i <= INSTALL ? 'cover__step' : 'cover__node'} x={SPINE - 10} y={stageY(i) - 10} width="20" height="20" rx="5" />
+          <rect class="cover__node" x={SPINE - 10} y={stageY(i) - 10} width="20" height="20" rx="5" />
+          <rect class:list={['cover__step', `g${i + 1}`, i > INSTALL && 'cover__late']} x={SPINE - 10} y={stageY(i) - 10} width="20" height="20" rx="5" />
         </>
+      ))}
+
+      {stages.slice(1).map((_, i) => (
+        <rect class={`cover__dot cover__piece at-${i + 2}`} style="--dx:0px;--dy:72px" x={SPINE - 5} y={stageY(i) - 5} width="10" height="10" rx="2.5" />
       ))}
 
       {machines.map(machine => (
         <>
           <rect class="cover__node" x="452" y={machine.y - 18} width="110" height="36" rx="8" />
           {[0, 1, 2].map(i => (
-            <rect class={i < machine.done ? 'cover__piece' : 'cover__cell'} x={488 + i * 14} y={machine.y - 5} width="10" height="10" rx="2.5" />
+            <>
+              <rect class="cover__cell" x={488 + i * 14} y={machine.y - 5} width="10" height="10" rx="2.5" />
+              <rect class:list={['cover__piece', ['g4', 'g4b', 'g4c'][i], i >= machine.done && 'cover__late']} x={488 + i * 14} y={machine.y - 5} width="10" height="10" rx="2.5" />
+            </>
           ))}
         </>
       ))}

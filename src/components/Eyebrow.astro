@@ -9,7 +9,7 @@ const { filled } = Astro.props;
 
 <p class="eyebrow">
   <span class="pieces" aria-hidden="true">
-    {[0, 1, 2, 3, 4].map(i => <i class={i < filled ? 'on' : undefined} />)}
+    {[0, 1, 2, 3, 4].map(i => <i class={i < filled ? 'on' : undefined} style={`--i:${i}`} />)}
   </span>
   <slot />
 </p>

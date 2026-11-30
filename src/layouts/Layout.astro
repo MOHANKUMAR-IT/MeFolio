@@ -41,10 +41,44 @@ const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL :
         const preferred = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
         const theme = stored === 'light' || stored === 'dark' ? stored : preferred;
         document.documentElement.setAttribute('data-theme', theme);
+        document.documentElement.classList.add('js');
       })();
     </script>
   </head>
   <body>
     <slot />
+
+    <script>
+      // Motion triggers. Strips fill once when first seen; cover loops run
+      // only while the cover is on screen and the tab is visible.
+      const strips = document.querySelectorAll('.eyebrow');
+      const covers = Array.from(document.querySelectorAll<SVGElement>('.cover'));
+
+      if (!('IntersectionObserver' in window)) {
+        strips.forEach(strip => strip.classList.add('is-seen'));
+      } else {
+        const seen = new IntersectionObserver(entries => {
+          entries.forEach(entry => {
+            if (!entry.isIntersecting) return;
+            entry.target.classList.add('is-seen');
+            seen.unobserve(entry.target);
+          });
+        }, { threshold: 0.6 });
+        strips.forEach(strip => seen.observe(strip));
+
+        const sync = (cover: SVGElement) =>
+          cover.classList.toggle('is-live', cover.dataset.onScreen === '1' && !document.hidden);
+        const onScreen = new IntersectionObserver(entries => {
+          entries.forEach(entry => {
+            const cover = entry.target as SVGElement;
+            cover.dataset.onScreen = entry.isIntersecting ? '1' : '0';
+            if (entry.isIntersecting) cover.classList.add('is-armed');
+            sync(cover);
+          });
+        }, { threshold: 0.2 });
+        covers.forEach(cover => onScreen.observe(cover));
+        document.addEventListener('visibilitychange', () => covers.forEach(sync));
+      }
+    </script>
   </body>
 </html>
