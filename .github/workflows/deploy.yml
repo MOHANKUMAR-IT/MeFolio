@@ -35,6 +35,8 @@ jobs:
         
       - name: Build with Astro
         run: npm run build
+        env:
+          PUBLIC_GOATCOUNTER_CODE: ${{ vars.GOATCOUNTER_CODE }}
         
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
